@@ -104,6 +104,18 @@ describe('E-Commerce Backend API', () => {
     }
   });
 
+  describe('Health & Root', () => {
+    it('returns 200 on root and health endpoints', async () => {
+      const rootRes = await request(app).get('/');
+      assert.equal(rootRes.status, 200);
+      assert.equal(rootRes.body.success, true);
+
+      const healthRes = await request(app).get('/api/health');
+      assert.equal(healthRes.status, 200);
+      assert.equal(healthRes.body.status, 'ok');
+    });
+  });
+
   describe('Authentication & RBAC', () => {
     it('rejects duplicate email registration with 400', async () => {
       const res = await request(app).post('/api/auth/register').send({

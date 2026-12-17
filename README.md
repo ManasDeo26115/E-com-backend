@@ -88,6 +88,39 @@ A production-ready RESTful E-Commerce Backend API built with **Node.js**, **Expr
 
 ---
 
+## Deploying to Render (with MongoDB Atlas)
+
+This repository includes a [render.yaml](render.yaml) Blueprint ready for Render.
+
+1. **Configure MongoDB Atlas**
+   - In MongoDB Atlas, go to **Security -> Database Access** and ensure your database user has `readWrite` (or `atlasAdmin`) permissions on `ecommerce_db`.
+   - Go to **Security -> Network Access** and add `0.0.0.0/0` (Allow Access from Anywhere) so Render's servers can connect.
+   - Go to **Database -> Connect -> Drivers** and copy your connection string:
+     ```text
+     mongodb+srv://<db_username>:<db_password>@<cluster-host>.mongodb.net/ecommerce_db?retryWrites=true&w=majority
+     ```
+     *(If your password contains special characters such as `@`, `:`, `/`, `#`, or `?`, URL-encode them first.)*
+
+2. **Deploy via Render Blueprint**
+   - Push this repository to GitHub (`git push -u origin main`).
+   - In the Render Dashboard, select **New + -> Blueprint** and connect your GitHub repository.
+   - **Root Directory:** Leave blank (or `.`), since `package.json`, `render.yaml`, and `src/` are at the repository root.
+   - Render reads `render.yaml` automatically (`buildCommand: npm install`, `startCommand: npm start`, `healthCheckPath: /api/health`, auto-generated `JWT_SECRET`).
+   - When prompted for `MONGO_URI`, paste your MongoDB Atlas `mongodb+srv://...` connection string (do **not** commit credentials into Git).
+
+3. **Seed Your Atlas Database (Optional)**
+   Run the seeder once against your Atlas URI from your local machine:
+   ```bash
+   MONGO_URI="mongodb+srv://<db_username>:<db_password>@<cluster-host>.mongodb.net/ecommerce_db?retryWrites=true&w=majority" npm run seed
+   ```
+
+4. **Verify the Live Service**
+   Once Render finishes deploying, verify:
+   - `GET https://<your-render-service>.onrender.com/`
+   - `GET https://<your-render-service>.onrender.com/api/health`
+
+---
+
 ## API Endpoints Summary
 
 | Domain | Method & Path | Access | Description |
